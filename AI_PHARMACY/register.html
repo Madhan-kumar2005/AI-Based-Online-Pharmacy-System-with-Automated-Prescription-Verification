@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — PharmaCare</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    .rule-list { display:flex; flex-direction:column; gap:5px; margin-top:10px; }
+    .rule-item {
+        display:flex; align-items:center; gap:8px;
+        font-size:0.8rem; color:var(--text-muted); transition:color 0.2s;
+    }
+    .rule-item .rule-dot {
+        width:7px; height:7px; border-radius:50%;
+        background:var(--border); flex-shrink:0; transition:background 0.2s;
+    }
+    .rule-item.pass { color:var(--success); }
+    .rule-item.pass .rule-dot { background:var(--success); }
+    .rule-item.fail { color:var(--danger); }
+    .rule-item.fail .rule-dot { background:var(--danger); }
+
+    .pwd-strength-wrap { margin-top:8px; }
+    .pwd-strength-bar {
+        height:4px; background:var(--border); border-radius:99px; overflow:hidden; margin-bottom:5px;
+    }
+    .pwd-strength-fill { height:100%; border-radius:99px; width:0%; transition:all 0.3s; }
+    .pwd-strength-label { font-size:0.76rem; font-weight:600; }
+    </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="auth-left">
+        <div class="auth-brand">
+            <div class="auth-brand-icon">💊</div>
+            <div class="auth-brand-name">PharmaCare AI</div>
+        </div>
+        <h1 class="auth-left-title">Join<br><span>PharmaCare</span></h1>
+        <p class="auth-left-sub">Create your account and get access to verified prescriptions, medicines, and your personal health dashboard.</p>
+        <div class="auth-features">
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Upload prescriptions digitally</div>
+            <div class="auth-feature"><span class="auth-feature-dot"></span>AI-verified medicine orders</div>
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Track purchase history</div>
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Multi-language medicine info</div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <div style="margin-bottom:28px;">
+                <div style="width:50px;height:50px;background:var(--primary-glow);border-radius:14px;
+                            display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px;">👤</div>
+                <h2 class="auth-form-title">Create Account</h2>
+                <p class="auth-form-sub">Fill in your details to get started</p>
+            </div>
+
+            <form action="register.php" method="POST" id="reg-form" onsubmit="return validateForm()">
+
+                <!-- USERNAME -->
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" id="reg-username"
+                           placeholder="e.g. john_doe or john123"
+                           minlength="3" maxlength="30" required autocomplete="username"
+                           oninput="checkUsername(this.value)">
+                    <!-- Live username rules -->
+                    <div class="rule-list" id="username-rules">
+                        <div class="rule-item" id="rule-length"><span class="rule-dot"></span>At least 3 characters</div>
+                        <div class="rule-item" id="rule-start"><span class="rule-dot"></span>Must start with a letter</div>
+                        <div class="rule-item" id="rule-middle"><span class="rule-dot"></span>Middle: letters and underscores only</div>
+                        <div class="rule-item" id="rule-end"><span class="rule-dot"></span>Numbers allowed at the end only</div>
+                    </div>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="form-group" style="margin-top:4px;">
+                    <label>Password</label>
+                    <input type="password" name="password" id="reg-password"
+                           placeholder="At least 6 characters" minlength="6" required
+                           autocomplete="new-password" oninput="checkStrength(this.value)">
+                    <div class="pwd-strength-wrap">
+                        <div class="pwd-strength-bar">
+                            <div class="pwd-strength-fill" id="strength-fill"></div>
+                        </div>
+                        <div class="pwd-strength-label" id="strength-label"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top:22px;">
+                    <button type="submit" id="submit-btn">Create Account →</button>
+                </div>
+            </form>
+
+            <div class="divider"></div>
+            <p class="text-center text-muted">
+                Already have an account? <a href="index.html" style="font-weight:600;">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Username: starts with letter, middle = letters/underscores, ends with optional digits
+// Regex: ^[a-zA-Z][a-zA-Z_]*\d*$
+const usernameRegex = /^[a-zA-Z][a-zA-Z_]*\d*$/;
+
+function setRule(id, state) {
+    const el = document.getElementById(id);
+    el.classList.remove('pass', 'fail');
+    if (state === true)  el.classList.add('pass');
+    if (state === false) el.classList.add('fail');
+}
+
+function checkUsername(val) {
+    if (!val) {
+        ['rule-length','rule-start','rule-middle','rule-end'].forEach(id => setRule(id, null));
+        return;
+    }
+    setRule('rule-length', val.length >= 3);
+    setRule('rule-start',  /^[a-zA-Z]/.test(val));
+
+    // Middle part check (everything except first char and trailing digits)
+    const withoutTrailingNums = val.replace(/\d+$/, '');
+    const middlePart = withoutTrailingNums.slice(1); // skip first char
+    const middleOk   = middlePart === '' || /^[a-zA-Z_]+$/.test(middlePart);
+    setRule('rule-middle', middleOk);
+
+    // Numbers only at end check — no digit in the non-trailing-digits portion
+    const noTrailing = val.replace(/\d+$/, '');
+    const numbersOnlyAtEnd = !/\d/.test(noTrailing);
+    setRule('rule-end', numbersOnlyAtEnd);
+}
+
+function checkStrength(pwd) {
+    const fill  = document.getElementById('strength-fill');
+    const label = document.getElementById('strength-label');
+    let score = 0;
+    if (pwd.length >= 6)           score++;
+    if (pwd.length >= 10)          score++;
+    if (/[A-Z]/.test(pwd))         score++;
+    if (/[0-9]/.test(pwd))         score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+    const levels = [
+        { pct:'0%',   color:'transparent', text:'' },
+        { pct:'25%',  color:'#e53e3e',     text:'Weak' },
+        { pct:'50%',  color:'#d97706',     text:'Fair' },
+        { pct:'75%',  color:'#3182ce',     text:'Good' },
+        { pct:'90%',  color:'#2d9d5e',     text:'Strong' },
+        { pct:'100%', color:'#0d6e6e',     text:'Very Strong 💪' },
+    ];
+    const lvl = levels[Math.min(score, 5)];
+    fill.style.width      = lvl.pct;
+    fill.style.background = lvl.color;
+    label.textContent     = lvl.text;
+    label.style.color     = lvl.color;
+}
+
+function validateForm() {
+    const u = document.getElementById('reg-username').value.trim();
+    const p = document.getElementById('reg-password').value;
+
+    if (u.length < 3) {
+        alert('Username must be at least 3 characters.'); return false;
+    }
+    if (!usernameRegex.test(u)) {
+        alert('Invalid username.\n\n✔ Must start with a letter\n✔ Middle: letters and underscores only\n✔ Numbers allowed at the end only\n\nExamples: john, john_doe, john123, dr_smith99');
+        return false;
+    }
+    if (p.length < 6) {
+        alert('Password must be at least 6 characters.'); return false;
+    }
+    return true;
+}
+</script>
+
+</body>
+</html>

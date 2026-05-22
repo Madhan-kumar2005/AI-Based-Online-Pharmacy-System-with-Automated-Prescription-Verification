@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaCare — Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+        <div class="auth-brand">
+            <div class="auth-brand-icon">💊</div>
+            <div class="auth-brand-name">PharmaCare AI</div>
+        </div>
+        <h1 class="auth-left-title">Smart Pharmacy<br><span>Management</span></h1>
+        <p class="auth-left-sub">AI-BASED ONLINE PHARMACY SYSTEM WITH AUTOMATED PRESCRIPTION VERIFICATION AND DRUG SAFETY INTELLIGENCE.</p>
+        <div class="auth-features">
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Automated Prescription Verification</div>
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Drug Safety Intelligence Engine</div>
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Real-time Inventory Management</div>
+            <div class="auth-feature"><span class="auth-feature-dot"></span>Multi-role Secure Access Control</div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <div style="margin-bottom:28px;">
+                <div style="width:50px;height:50px;background:var(--primary-glow);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px;">🔐</div>
+                <h2 class="auth-form-title">Welcome back</h2>
+                <p class="auth-form-sub">Sign in to your PharmaCare account</p>
+            </div>
+
+            <form action="login.php" method="POST">
+                <div class="form-group">
+                    <label>Your Role</label>
+                    <select name="role" id="role-select" onchange="handleRoleChange(this.value)">
+                        <option value="customer">👤 Customer</option>
+                        <option value="admin">🛡️ Admin</option>
+                        <option value="pharmacist">🏥 Pharmacist</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter your username" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+
+                <!-- Role hint — shown for pharmacist -->
+                <div id="pharmacist-hint" style="display:none;" class="alert alert-info" style="margin-bottom:0;">
+                    🔑 Pharmacist password = first 4 digits of your registered phone number
+                </div>
+
+                <div style="margin-top:24px;">
+                    <button type="submit">Sign In →</button>
+                </div>
+            </form>
+
+            <div class="divider"></div>
+
+            <!-- Register link: ONLY shown for Customer role -->
+            <div id="register-link" style="text-align:center;">
+                <p class="text-muted">
+                    New customer? <a href="register.html" style="font-weight:600;">Create an account</a>
+                </p>
+            </div>
+
+            <div id="no-register-msg" style="display:none;text-align:center;">
+                <p class="text-muted" style="font-size:0.85rem;">
+                    Admin &amp; Pharmacist accounts are managed by the system administrator.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function handleRoleChange(role) {
+    const registerLink  = document.getElementById('register-link');
+    const noRegisterMsg = document.getElementById('no-register-msg');
+    const pharmacistHint = document.getElementById('pharmacist-hint');
+
+    if (role === 'customer') {
+        registerLink.style.display  = 'block';
+        noRegisterMsg.style.display = 'none';
+        pharmacistHint.style.display = 'none';
+    } else if (role === 'pharmacist') {
+        registerLink.style.display  = 'none';
+        noRegisterMsg.style.display = 'block';
+        pharmacistHint.style.display = 'block';
+    } else {
+        // admin
+        registerLink.style.display  = 'none';
+        noRegisterMsg.style.display = 'block';
+        pharmacistHint.style.display = 'none';
+    }
+}
+
+// Run on page load to set correct state
+handleRoleChange(document.getElementById('role-select').value);
+</script>
+
+</body>
+</html>
